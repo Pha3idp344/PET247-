@@ -35,7 +35,7 @@ All pictures show made-up dogs in demo mode.
 ## Try it on Windows
 
 1. Install [Python 3.11 or newer](https://www.python.org/downloads/).
-2. Press **Code**, then **Download ZIP**, and unzip it.
+2. **[Download Pet247](https://github.com/Pha3idp344/PET247-/archive/refs/heads/main.zip)** and unzip it into a simple folder such as `C:\Pet247`.
 3. Open `Pet247Control` and double-click **Try the demo**. It uses pretend dogs.
 4. For the real app, double-click **Start Pet247**.
 

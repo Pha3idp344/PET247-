@@ -67,7 +67,7 @@ tracking; the maker's document says trackers store positions while offline and s
 
 ## USB driver for the 4G tracker
 
-From your DriversForWin10 pack, signed by Microsoft. In PowerShell (Windows asks for permission; change `C:\Pet247` to your folder):
+From your DriversForWin10 pack, signed by Microsoft. The copy on GitHub does not include it, so ask the tracker's seller for it. In PowerShell (Windows asks for permission; change `C:\Pet247` to your folder):
 
     Start-Process pnputil -Verb RunAs -ArgumentList '/add-driver C:\Pet247\drivers\unisoc-4g\sprdvcom.inf /install'
 

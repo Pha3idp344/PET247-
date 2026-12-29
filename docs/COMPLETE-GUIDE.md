@@ -87,6 +87,8 @@ Teach the home WiFi once under WiFi places/Setup. Keep the laptop on for live la
 
 GPS trackers need their own working SIM, mobile plan, APN and server settings. A Bluetooth tag does not replace GPS when the dog is far away.
 
+For a 2G tracker, open **Setup**, then **Save battery and data**, and send those texts. 2G SIM data is slow and often charged by the megabyte, so reporting every 10 minutes and sending alarms over the internet saves money and battery. In the UK, EE and O2 begin switching 2G off in 2029; check your network still has 2G.
+
 ## 6. USB cable on a Windows laptop
 
 Some trackers must be configured or diagnosed by wire. Use this path when the device manual says it supports USB serial configuration.

@@ -1,20 +1,22 @@
-"""Builds the download: ../Pet247-complete.zip. Leaves out everything personal (database, backups, server key)."""
+"""Builds the download: Pet247-complete.zip with the laptop app, website, guides and tools. Leaves out everything personal."""
 import zipfile
 from pathlib import Path
 
-root = Path(__file__).resolve().parent.parent
-out = root.parent / "Pet247-complete.zip"
+base = Path(__file__).resolve().parent.parent.parent
+out = base / "Pet247-complete.zip"
+SKIP = {".venv", ".git", "__pycache__", "node_modules", "dist", ".vercel", ".temp", "source_csv", "backups"}
 
 
 def private(r):
-    return (r.parts[0] in (".venv", ".git") or "__pycache__" in r.parts or ".db" in r.name or r.parts[:2] == ("data", "backups")
-            or (r.parts[0] == "data" and r.name.startswith(("server_", "cloud_"))))
+    return (SKIP & set(r.parts) or ".db" in r.name or r.name.startswith((".env", "server_", "cloud_key")) or r.suffix in (".zip", ".pem", ".log"))
 
 
+files = [f for part in ("Pet247Control", "Pet247Online", "docs") for f in (base / part).rglob("*")]
+files += [*base.glob("*.bat"), base / "START HERE.txt", base / "README.md", base / "THIRD_PARTY_NOTICES.md"]
 n = 0
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-    for f in sorted(root.rglob("*")):
-        r = f.relative_to(root)
+    for f in sorted(files):
+        r = f.relative_to(base)
         if f.is_file() and not private(r):
             z.write(f, "Pet247/" + r.as_posix())
             n += 1

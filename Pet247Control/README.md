@@ -30,6 +30,7 @@ and Setup has a button to save one yourself. Backups hold positions and health r
 | Today | One list of what to do now, made from all data together: steps, symptoms, weight, breed, battery, SIM data, due dates |
 | Stats | Steps, walks, distance, weight, time near the laptop, outings, battery and SIM forecasts |
 | Care | Repeating reminders, food amount, symptoms, vet report to print |
+| Connect | One guided page for Bluetooth tags, USB cables, GPS trackers and phones |
 | Lost dog | Position every 30 seconds, favourite spots, poster to print |
 | Repair | Checks each device from its real messages, live test, step-by-step guides, repair history |
 | Dog walkers | Group walks, warning when a dog gets far from the others, walk reports, monthly statements |
@@ -67,7 +68,7 @@ tracking; the maker's document says trackers store positions while offline and s
 
 ## USB driver for the 4G tracker
 
-From your DriversForWin10 pack, signed by Microsoft. The copy on GitHub does not include it, so ask the tracker's seller for it. In PowerShell (Windows asks for permission; change `C:\Pet247` to your folder):
+Open **Connect**, then **USB cable**, then **Install 4G USB driver**. The driver is signed by Microsoft. The same page opens the maker's settings tool: write down the old settings first. The copy on GitHub does not include these two. By hand, in PowerShell (Windows asks for permission; change `C:\Pet247` to your folder):
 
     Start-Process pnputil -Verb RunAs -ArgumentList '/add-driver C:\Pet247\drivers\unisoc-4g\sprdvcom.inf /install'
 
@@ -90,7 +91,7 @@ life stage guidelines. It is a starting point and not a diagnosis. A walk is any
 
 ## For developers
 
-    .venv\Scripts\python -m unittest tests.test_pet247 tests.test_insights tests.test_work tests.test_bluetooth tests.test_masts tests.test_reply
+    .venv\Scripts\python -m unittest discover -s tests
     .venv\Scripts\python tools\build_breeds.py      (refresh breed data)
 
 `protocol.py` message format, `tracker_server.py` tracker connections, `ble.py` Bluetooth, `beacon.py` what a broadcast means, `devices.py` abilities and limits, `reply.py` reads a tracker's text or cable answer, `masts.py` rough position, `usb.py` cable,

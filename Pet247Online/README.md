@@ -12,6 +12,7 @@ The phone website (Vercel) and its database (Supabase project "Pet247", London).
 - `site/phone.js`: Bluetooth tags paired with a phone (Chrome on Android, page open). `supabase/002_phone_tags.sql` is its database part, already applied.
 - Go back to the previous website: `npx vercel@latest domains add officialpet247.com pet247-os-system-ubff --force`
 
+- `site/wired.js` and `wired-core.js`: read a tracker by USB cable in Chrome or Edge. Nothing is uploaded.
 - `site/text.js`: trackers followed by text message, with no server or laptop. `supabase/003_text_trackers.sql` is its database part. The tracker's password stays on the owner's device.
 
 Raw trackers cannot talk to Vercel or Supabase directly: they need an open TCP port. That stays on the laptop or the small server.

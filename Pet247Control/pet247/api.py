@@ -13,7 +13,7 @@ from aiohttp import web
 from bleak.exc import BleakError
 from serial import SerialException
 
-from . import devices, insights
+from . import devices, hardware_tools, insights
 from . import protocol as P
 from .db import today
 
@@ -80,6 +80,31 @@ def day(v, what, need=False):
 @R.get("/")
 async def index(req):
     return web.FileResponse(ROOT / "web/index.html")
+
+
+@R.get("/manifest.webmanifest")
+async def manifest(req):
+    return web.FileResponse(ROOT / "web/manifest.webmanifest")
+
+
+@R.get("/sw.js")
+async def service_worker(req):
+    # The root scope lets the worker cache the application shell, never private API answers.
+    return web.FileResponse(ROOT / "web/sw.js", headers={"Service-Worker-Allowed": "/"})
+
+
+@R.get("/api/hardware-tools")
+async def tool_catalog(req):
+    return ok(hardware_tools.catalog())
+
+
+@R.post("/api/hardware-tools")
+async def open_tool(req):
+    name = (await req.json()).get("do")
+    if name == "config":
+        req.app["usb"].close()       # release the COM port before the other tool uses it
+    message = await asyncio.to_thread(hardware_tools.launch, name)
+    return ok({"message": message})
 
 
 @R.get("/api/state")
@@ -449,7 +474,10 @@ async def usb(req):
 async def usb_do(req):
     b, u = await req.json(), req.app["usb"]
     if b.get("do") == "open":
-        await asyncio.to_thread(u.open, b["port"])
+        baud = int(number(b.get("baud", 115200), 300, 1000000, "Port speed"))
+        if baud not in (300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600):
+            raise Bad("Choose a standard serial port speed.")
+        await asyncio.to_thread(u.open, b["port"], baud)
     elif b.get("do") == "close":
         u.close()
     elif b.get("do") == "send":

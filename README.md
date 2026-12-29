@@ -12,9 +12,9 @@ All pictures show made-up dogs in demo mode.
 
 ## On the phone
 
-| Today | A dog | Devices | Care | Breeds |
-|---|---|---|---|---|
-| ![Today](docs/images/phone-home.jpg) | ![A dog on the map](docs/images/phone-dog.jpg) | ![Devices](docs/images/phone-devices.jpg) | ![Care](docs/images/phone-care.jpg) | ![Breeds](docs/images/phone-breeds.jpg) |
+| Today | A dog | Devices | USB cable | Care | Breeds |
+|---|---|---|---|---|---|
+| ![Today](docs/images/phone-home.jpg) | ![A dog on the map](docs/images/phone-dog.jpg) | ![Devices](docs/images/phone-devices.jpg) | ![USB cable](docs/images/phone-cable.jpg) | ![Care](docs/images/phone-care.jpg) | ![Breeds](docs/images/phone-breeds.jpg) |
 
 ## On the laptop
 
@@ -22,6 +22,7 @@ All pictures show made-up dogs in demo mode.
 |---|---|
 | **A dog's profile**<br>![Profile](docs/images/laptop-dog.jpg) | **Steps, walks and weight**<br>![Stats](docs/images/laptop-stats.jpg) |
 | **Repair a tracker**<br>![Repair](docs/images/laptop-repair.jpg) | **283 breeds**<br>![Breeds](docs/images/laptop-breeds.jpg) |
+| **Connect a device, step by step**<br>![Connect](docs/images/laptop-connect.jpg) | **Read a tracker by USB cable**<br>![USB cable](docs/images/laptop-usb.jpg) |
 | **Shelter**<br>![Shelter](docs/images/laptop-shelter.jpg) | **Dog walkers**<br>![Walks](docs/images/laptop-walks.jpg) |
 
 ## What is inside
@@ -30,16 +31,17 @@ All pictures show made-up dogs in demo mode.
 |---|---|
 | [Pet247Control](Pet247Control) | The laptop app (Python). Talks to GPS trackers and Bluetooth tags, keeps the records, checks and repairs devices |
 | [Pet247Online](Pet247Online) | The website for phones, with its database rules (Supabase) and publishing (Vercel) |
-| [docs/images](docs/images) | The pictures on this page |
+| [START HERE.txt](START%20HERE.txt) and [docs](docs) | Simple start, [complete guide](docs/COMPLETE-GUIDE.md), [how it is built](docs/ARCHITECTURE.md), [what was tested](docs/VERIFICATION.md) |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Who made the parts we use |
 
 ## Try it on Windows
 
 1. Install [Python 3.11 or newer](https://www.python.org/downloads/).
 2. **[Download Pet247](https://github.com/Pha3idp344/PET247-/archive/refs/heads/main.zip)** and unzip it into a simple folder such as `C:\Pet247`.
-3. Open `Pet247Control` and double-click **Try the demo**. It uses pretend dogs.
-4. For the real app, double-click **Start Pet247**.
+3. Double-click **Try the demo**. It uses pretend dogs.
+4. For the real app, double-click **Start Pet247**, then open **Connect**. It guides you through Bluetooth, USB cable, GPS tracker or phone.
 
-A tracker on a USB cable also needs its maker's Windows driver, which is not included here.
+A tracker on a USB cable also needs its maker's Windows driver and settings tool. They belong to the maker, so they are not in this public copy.
 
 ## Which way of finding a dog
 

@@ -1,0 +1,84 @@
+PET247 — START HERE
+===================
+
+Thank you for choosing Pet247. This package contains the complete laptop software,
+online system, source code, Bluetooth support, USB cable diagnostics, Windows
+drivers, manufacturer configuration tool, tests and guides.
+
+THE FASTEST WAY TO START
+------------------------
+1. Extract the WHOLE ZIP first. Do not run Pet247 from inside the ZIP.
+2. Put the Pet247 folder somewhere simple, for example C:\Pet247.
+3. On Windows 10 or 11, install Python 3.11 or newer from python.org if asked.
+4. Double-click "Start Pet247.bat" in this folder.
+5. The first start needs the internet to install three small Python packages.
+6. Pet247 opens at http://127.0.0.1:8247. Keep its black window open.
+7. In Pet247, open Connect and choose Bluetooth, USB cable, GPS tracker or phone.
+
+Want to look around without touching real data? Use "Try the demo.bat" instead.
+The demo uses pretend dogs and a separate temporary database at port 8248.
+
+WHICH CONNECTION SHOULD I USE?
+------------------------------
+Everyday collar tag:       Bluetooth first. No SIM fee and no mobile data needed.
+Away from home:            GPS/SIM tracker. Pet247 automatically falls back to it.
+Tracker setup or repair:   USB cable to the laptop, where that model supports it.
+Phone cable diagnostics:   Compatible Chrome/Edge, OTG adapter and USB device only.
+Tracker with no server:    Use the online Text Tracker page and read SMS replies.
+
+Home Saver uses this order: Bluetooth -> home WiFi -> GPS/SIM.
+This saves tracker battery and SIM data while the dog is at home.
+
+USB ON A WINDOWS LAPTOP
+-----------------------
+1. Use a USB DATA cable, not a charge-only cable.
+2. Connect the tracker and double-click "Install 4G USB driver.bat" if Windows
+   does not show a COM port. Approve the Windows administrator prompt.
+3. Unplug the tracker, wait ten seconds and connect it again.
+4. In Pet247 open Connect -> USB cable -> Read by cable.
+5. Start with 115200 baud. Try 38400 or 9600 only if the device manual requires it.
+6. For advanced maker settings choose Open manufacturer tool. Pet247 releases its
+   COM port first. Only one program can use the same port at a time.
+7. Write down the old server, APN and password before changing anything.
+
+The supplied maker tool is in Pet247Control\device_tools\TrackerConfig.
+The supplied full driver pack is in Pet247Control\device_tools\DriversForWin10.
+Pet247 does not flash firmware and does not silently change tracker settings.
+
+ONLINE SYSTEM
+-------------
+The website source is in Pet247Online. The live website is https://officialpet247.com.
+To try the online system privately with a pretend local database, install Node.js
+22 or newer and double-click "Try online demo.bat". Open http://localhost:8300.
+The local demo is not the live officialpet247.com service and does not publish anything.
+
+The laptop remains the main place for raw GPS tracker connections. A static website
+cannot accept the tracker's raw TCP protocol directly. Optional laptop-to-online
+sync is off until the owner links it with a code. No cloud key is included in this ZIP.
+
+WHAT WAS AND WAS NOT TESTED
+---------------------------
+Tested here: software tests, clean cold start, desktop/mobile screens, installable
+app files, Bluetooth screens, USB screens and a simulated browser serial device.
+
+Not physically tested here: your real collar tag, tracker, USB cable, Windows driver
+or phone OTG connection. The existing project records one real 4G tracker USB read
+on 29 December 2026. Other models still need their own physical test. The supplied
+Windows programs are exact copies of the maker's files and passed a virus scan, but
+the maker did not sign them. They only open when you press their button.
+
+The USB cable page is also live on officialpet247.com. No firmware was changed.
+
+YOUR DATA
+---------
+The real laptop database is created only after you start the real app:
+Pet247Control\data\pet247.db. This release deliberately contains no real database,
+backup, cloud key, .env file, private key, node_modules or Python cache.
+Keep later backups private: they can contain positions and health records.
+
+NEED HELP?
+----------
+Read docs\COMPLETE-GUIDE.md for the full plain-English guide.
+Read docs\VERIFICATION.md for exact checks and limitations.
+Run "Check Pet247.bat" after the first start for a safe system report.
+In the app, Repair explains device replies and what to try next.

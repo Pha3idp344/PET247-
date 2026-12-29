@@ -3,6 +3,9 @@
 !/.gitignore
 !/README.md
 !/docs/
+!/*.bat
+!/START HERE.txt
+!/THIRD_PARTY_NOTICES.md
 !/Pet247Control/
 !/Pet247Online/
 
@@ -22,8 +25,9 @@ dist/
 .vercel/
 .temp/
 
-# The chip maker's USB driver is not ours to share
+# The makers' USB drivers and settings tool are not ours to share
 Pet247Control/drivers/
+Pet247Control/device_tools/
 
 # Breed lists from other people, licence unclear. Only needed to rebuild breeds.json
 Pet247Control/tools/source_csv/

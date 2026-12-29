@@ -99,13 +99,56 @@ def is_log(lines):
     return any(STATE.search(x) for x in lines)
 
 
-def explain_log(lines, host="", port=5247):
-    """The tracker's own running messages on its second USB port. The document does not describe them, so this says only what they show."""
+OWN = "gps.officialpet247.com"                      # a name on Pet247's own domain. Nothing receives there yet: positions come by text message
+SETTINGS = "AT:ts#"                                 # the maker's own cable wording, found on a real tracker: AT:<text command without the password>#
+
+
+def talk(usb, command, wait, done):
+    """Send one command and collect the answer until done(lines)."""
+    start, end, lines = usb.n, time.time() + wait, []
+    usb.send(command)
+    while time.time() < end and not done(lines):
+        time.sleep(.1)
+        lines = [x["text"] for x in list(usb.lines) if x["n"] > start and x["way"] == "in"]
+    return lines
+
+
+def settings(usb, wait=6):
+    d = items("\n".join(talk(usb, SETTINGS, wait, lambda x: "port" in items("\n".join(x)))))
+    return d if d.get("ip_url") and d.get("port") else {}
+
+
+def set_address(usb, host, port, wait=6):
+    """Change where the tracker sends its positions, over the cable, and read it back. -> {"old", "new"}"""
+    if not re.fullmatch(r"(?=.*[A-Za-z0-9])[A-Za-z0-9.-]{4,60}", host) or "." not in host or not 1 <= port <= 65535:
+        raise ValueError("That is not a valid address or port.")
+    talks = [p for p in usb.ports() if p["tracker"] and "DIAG" in p["name"].upper()]
+    if not talks:
+        raise ValueError("No tracker found on the cable. Switch it on and plug it in with a data cable.")
+    usb.open(talks[0]["device"])
+    try:
+        old = settings(usb, wait)
+        if not old:
+            raise ValueError("The tracker did not give its settings, so nothing was changed.")
+        talk(usb, f"AT:ip,{host},{port}#", min(wait, 2), lambda x: False)
+        new = settings(usb, wait)
+        if new.get("ip_url", "").lower() != host.lower() or inside(new.get("port")) != port:
+            raise ValueError(f"The tracker did not confirm the new address. Before, it was {old['ip_url']}, port {old['port']}. Read it by cable again.")
+        return {"old": [old["ip_url"], inside(old["port"])], "new": [host, port]}
+    finally:
+        usb.close()
+
+
+def explain_log(lines, host="", port=5247, d=None):
+    """The tracker's running messages on its second USB port, and its settings (d) if it gave them. Says only what they show."""
+    d = d or {}
     now = next(m for m in (STATE.search(x) for x in reversed(lines)) if m)
     fix, sim, battery = int(now[2]), int(now[3]), int(now[4])
     card = next((x.partition("read_imsi")[2] for x in reversed(lines) if "read_imsi" in x), None)       # private: only whether it is empty
     number = bool(re.search(r"\d{6}", card or ""))
     goes = next(((m[1], int(m[2])) for m in (SERVER.search(x) for x in reversed(lines)) if m and not any(k in m[1] for k in MAKER)), None)
+    if d.get("ip_url"):
+        goes = d["ip_url"], inside(d.get("port"))
     out = [say("Power and cable", "good", "It is awake and talking to this laptop.")]
     if number or sim:
         out.append(say("SIM card", "good", "It can read its SIM."))
@@ -117,12 +160,20 @@ def explain_log(lines, host="", port=5247):
         out.append(say("SIM card", "warn", "It does not report a SIM card.", "Check that a working SIM without a PIN code is inside, then read it again."))
     if goes and host and goes[0].lower() == host.lower() and goes[1] == port:
         out.append(say("Where it sends positions", "good", "To your Pet247."))
+    elif goes and goes[0].lower() == OWN:
+        out.append(say("Where it sends positions", "good", f"To Pet247's own address, {OWN}, not to the maker. Nothing receives there yet, so follow this tracker by text message."))
     elif goes:
-        out.append(say("Where it sends positions", "warn", f"To {goes[0]}, port {goes[1]}, not to Pet247.", "Write this down, so you can always switch back.",
+        out.append(say("Where it sends positions", "warn", f"To {goes[0]}, port {goes[1]}, not to Pet247.", "Write this down, so you can always switch back.", "To stop that, open Connect, USB cable, and press Change address.",
                        "You can still follow it by text message on the Pet247 website."))
     out.append(say("GPS", "good", "It has a position.") if fix else say("GPS", "unknown", "No position yet. This is normal indoors.", "Test it outside with open sky for 10 minutes."))
     out.append(say("Battery", "good" if battery > 20 else "warn", f"{battery}%."))
-    out.append(say("Changing settings by cable", "unknown", "This tracker does not give or change its settings over the cable. Use text messages for that."))
+    every = inside(d.get("upload"))
+    if every:
+        out.append(say("How often it reports", "good", f"Every {every} seconds."))
+    if d.get("ver"):
+        out.append(say("Its software", "good", d["ver"][:80]))
+    out.append(say("Changing settings by cable", "good", "It gives and takes settings over the cable, even without a SIM.") if d else
+               say("Changing settings by cable", "unknown", "It did not give its settings over the cable. Use text messages for that."))
     bad = [c for c in out if c["state"] == "bad"]
     order = {"bad": 0, "warn": 1, "unknown": 2, "good": 3}
     return {"verdict": "Fix this first: the SIM card" if bad else "The tracker is alive", "checks": sorted(out, key=lambda c: order[c["state"]])}
@@ -138,7 +189,7 @@ def cable(usb, host="", port=5247, wait=6):
                     "Switch the tracker on, then plug it straight into the laptop.", "Clean the metal contacts on the tracker.")]}
         return {"verdict": f"{chips[0]['name']} found, but it cannot be read by cable", "checks": [say("Cable", "warn", "The electronics are alive and it is charging. " + chips[0]["advice"], "Use the text message instead, then paste its reply here.", fix={"sms": ASK}, label="Copy the text")]}
     alive = False
-    talks = [p for p in ports if "DIAG" in p["name"].upper()]       # this port only tells, so it is never written to
+    talks = [p for p in ports if "DIAG" in p["name"].upper()]       # it talks here. The other port never answers
     for p in talks:
         try:
             usb.open(p["device"])
@@ -151,7 +202,7 @@ def cable(usb, host="", port=5247, wait=6):
                 if not lines and time.time() > end - wait * 5:
                     break
             if is_log(lines):
-                return explain_log(lines, host, port)
+                return explain_log(lines, host, port, settings(usb, wait))
         except (ValueError, OSError):
             continue
         finally:

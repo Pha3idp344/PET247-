@@ -1,5 +1,5 @@
 // Installs the local app shell. API answers and HTML navigations always stay fresh.
-const CACHE = 'pet247-shell-2026-12-29-v2';
+const CACHE = 'pet247-shell-2026-12-29-v3';
 const SHELL = ['/web/app.css', '/web/app.js', '/web/connect.js', '/web/work.js', '/web/pwa.js',
   '/web/fonts/fonts.css', '/web/fonts/Figtree.ttf', '/web/fonts/PlusJakartaSans.ttf',
   '/web/vendor/leaflet.css', '/web/vendor/leaflet.js', '/web/img/icon.png', '/web/img/logo.png'];

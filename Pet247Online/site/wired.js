@@ -7,7 +7,7 @@ function wiredDraw() {
   $('#ws').innerHTML = `<span class="pill ${wiredPort ? 'good' : ''}">${wiredPort ? 'Port open' : 'Not connected'}</span>`;
   $('#wc').disabled = !wiredSupported() || !!wiredPort;
   $('#wd').disabled = !wiredPort;
-  document.querySelectorAll('[data-act="wiredsend"]').forEach(b => b.disabled = !wiredPort);
+  document.querySelectorAll('[data-act="wiredsend"],[data-act="wiredaddress"]').forEach(b => b.disabled = !wiredPort);
 }
 function wiredLog(text, way = 'in') {
   wiredLines.push({way, text: String(text), ts: new Date().toISOString()});
@@ -49,6 +49,16 @@ async function wiredSend(text) {
   finally { writer.releaseLock(); }
 }
 
+// Asks for the settings and waits for a fresh answer. -> [address, port]
+async function wiredSettings() {
+  const t = Date.now(); await wiredSend('AT:ts#');
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 100));
+    const s = WiredCore.settings(wiredLines.filter(x => x.way === 'in' && Date.parse(x.ts) >= t).map(x => x.text)); if (s) return s;
+  }
+  throw Error('The tracker did not give its settings. Choose the port named SPRD DIAG and try again.');
+}
+
 Object.assign(pages, {
   async wired() {
     wiredLines = [];
@@ -59,12 +69,12 @@ Object.assign(pages, {
         <div id="whelp" style="margin-top:14px"></div></div>
       <div id="wx"></div>
       <div class="card"><div class="between"><h2>2. Read and test</h2><div class="row"><button data-act="wiredclear">Clear</button><button data-act="wiredexport">Save log</button></div></div>
-        <p class="dim small">Only use commands from the tracker maker. Pet247 sends nothing until you press a command button.</p>
-        <div class="row"><button data-act="wiredsend" data-cmd="AT">AT attention test</button><button data-act="wiredsend" data-cmd="AT+CSQ">Signal quality</button><button data-act="wiredsend" data-cmd="AT+CCID">Read SIM ID</button><button data-act="wiredsend" data-cmd="pw,123456,ts#">ReachFar status</button></div>
+        <p class="dim small">Read settings changes nothing. Change address stops the tracker sending to its maker, often in China. Both work without a SIM. The log can show the tracker's private ID numbers, so do not share it.</p>
+        <div class="row"><button class="main" data-act="wiredsend" data-cmd="AT:ts#">Read settings</button><button data-act="wiredaddress">Change address</button></div>
         <div class="section-title">Cable messages</div><pre id="wl" class="logbox wired-log" aria-live="polite"></pre>
-        <details><summary>Advanced command</summary><p class="dim small">Changing a password, APN or server can disconnect the tracker. Write down the old settings first.</p><div class="row"><input id="wcommand" maxlength="200" autocomplete="off" aria-label="Advanced serial command" placeholder="Printable command, up to 200 characters"><button data-act="wiredsend" data-custom="1">Send command</button></div></details></div></div>
+        <details><summary>Advanced command</summary><p class="dim small">Changing a password, APN or server can disconnect the tracker. Write down the old settings first.</p><div class="row"><input id="wcommand" maxlength="200" autocomplete="off" aria-label="Advanced serial command" placeholder="For example AT:ts#"><button data-act="wiredsend" data-custom="1">Send command</button></div></details></div></div>
       <div class="stack"><div class="card"><h2>Compatibility</h2><p>This page needs a secure website (HTTPS or localhost), a browser with Web Serial, and a device that exposes a serial port. It is not raw access to every USB device.</p><dl><dt>This browser</dt><dd>${wiredSupported() ? '<span class="pill good">Web Serial available</span>' : '<span class="pill bad">Not available</span>'}</dd><dt>Laptop</dt><dd>Current Chrome or Edge is recommended</dd><dt>Android</dt><dd>Current Chrome, correct OTG adapter and device support</dd><dt>iPhone / iPad</dt><dd>Use the Windows laptop app instead</dd></dl></div>
-      <div class="card"><h2>Important</h2><p>The supplied Windows UNISOC driver and manufacturer tool are in the complete Pet247 package. A phone cannot install that Windows driver.</p><p class="dim small">Only one program may use a port. Close the manufacturer tool, other terminal programs and Pet247's laptop USB port first.</p></div></div></div>`;
+      <div class="card"><h2>Important</h2><p>Changing the address does not stop the tracker's own software from asking its maker for satellite data or updates. The Windows driver is in the complete Pet247 package.</p><p class="dim small">Only one program may use a port. Close other tracker programs and Pet247's laptop USB port first.</p></div></div></div>`;
     $('#whelp').innerHTML = wiredSupported() ? '<div class="note plain">Your browser offers serial connections. The device and cable still need to be compatible.</div>' : `<div class="note">${!window.isSecureContext ? 'This page is not in a secure context. Open the HTTPS website or localhost.' : 'This browser does not offer Web Serial. Use current Chrome or Edge on a laptop, or a compatible Android setup.'}</div>`;
     wiredDraw(); wiredLog('Ready. No port is open and no command has been sent.', 'status');
   },
@@ -81,6 +91,23 @@ Object.assign(acts, {
   },
   wiredclose: () => wiredClose(),
   wiredsend: d => wiredSend(d.custom ? $('#wcommand').value : d.cmd),
+  wiredaddress: async (d, b) => {
+    b.disabled = true; let old; try { old = await wiredSettings(); } finally { b.disabled = !wiredPort; }
+    const before = JSON.parse(localStorage.cableOld || 'null');
+    dlg.innerHTML = `<form method="dialog"><h2>Change where it sends</h2><p>Now: <b>${esc(old[0])}</b>, port ${esc(old[1])}</p><p>Positions sent to <b>${WiredCore.OWN}</b> do not reach the maker. Nothing receives them there yet, so follow the tracker by text message on the Devices page.</p>
+      <div class="two"><label>Address<input name="host" required maxlength="60" value="${WiredCore.OWN}"></label><label>Port<input name="port" type="number" min="1" max="65535" required value="5247"></label></div>${before ? `<p class="small dim">Address before: ${esc(before[0])}, port ${esc(before[1])}</p>` : ''}
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" data-act="close">Cancel</button><button class="main">Change it</button></div></form>`;
+    dlg.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), go = e.target.querySelector('.main'); go.disabled = true;
+      try {
+        await wiredSend(WiredCore.addressCommand(f.host, f.port)); await new Promise(r => setTimeout(r, 2000));
+        const now = await wiredSettings(); if (now[0].toLowerCase() !== f.host.trim().toLowerCase() || +now[1] !== +f.port) throw Error('The tracker did not confirm the new address. Read its settings again.');
+        if (old[0] !== now[0]) localStorage.cableOld = JSON.stringify(old);
+        dlg.close(); toast(`Done and checked. It now sends to ${now[0]}.`);
+      } catch (x) { toast(x.message, true); } finally { go.disabled = false; }
+    };
+    if (!dlg.open) dlg.showModal();
+  },
   wiredclear: () => { wiredLines = []; wiredLog('Log cleared. The port is unchanged.', 'status'); },
   wiredexport: () => {
     const body = wiredLines.map(x => `${x.ts} ${x.way.toUpperCase()} ${x.text}`).join('\n'), blob = new Blob([body], {type: 'text/plain'}), a = document.createElement('a');

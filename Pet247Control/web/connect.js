@@ -11,7 +11,7 @@ const CONNECTION_WAYS = [
 
 const connectionSteps = way => ({
   bluetooth: ['Switch Bluetooth on and wake the tag.', 'Hold it within 1 metre of this laptop.', 'Choose Use as tag and assign it to a dog.', 'Press Test Bluetooth, then keep this laptop awake.'],
-  usb: ['Install the supplied 4G driver once.', 'Connect the tracker with a data cable, not a charge-only cable.', 'Read the tracker by cable, or open its serial port.', 'Close the port before using the manufacturer tool.'],
+  usb: ['Install the supplied 4G driver once.', 'Connect the tracker with a data cable, not a charge-only cable.', 'Read the tracker by cable, or open its serial port.', 'Press Change address if it still sends to its maker.'],
   tracker: ['Put a working SIM in the tracker.', 'Set Pet247\'s public address in Setup.', 'Send the configuration text from your phone.', 'Approve the tracker when it appears, then assign a dog.'],
   phone: ['Android: use Chrome for Bluetooth tags.', 'Keep Pet247 open and the screen awake while monitoring.', 'For a cable, open USB cable in the online app on a supported browser.', 'iPhone: record the phone walk route, or use the laptop for tags.'],
 }[way]);
@@ -29,18 +29,19 @@ function connectBluetooth(d) {
 function connectUsb(tools, u) {
   if (!u) return '<p class="dim">Checking the cable and driver…</p>';
   const chips = u.chips || [], ports = u.ports || [];
-  return `<div class="wizard-head"><span class="eyebrow">WIRED SETUP AND REPAIR</span><h2>Connect by USB</h2><p>Use the cable to identify the tracker, read its status, or pass it to the supplied manufacturer tool.</p></div>
+  return `<div class="wizard-head"><span class="eyebrow">WIRED SETUP AND REPAIR</span><h2>Connect by USB</h2><p>Use the cable to identify the tracker, read its status, or change where it sends its positions.</p></div>
     ${!tools.windows ? '<div class="note">The supplied driver and manufacturer tool need Windows 10 or 11. Basic serial ports can still appear on other systems.</div>' : ''}
-    <div class="hardware-actions"><button data-act="hardtool" data-do="driver" ${tools.driver && tools.windows ? '' : 'disabled'}>Install 4G USB driver</button><button data-act="hardtool" data-do="config" ${tools.config && tools.windows ? '' : 'disabled'}>Open manufacturer tool</button><button data-act="hardtool" data-do="drivers" ${tools.windows ? '' : 'disabled'}>Open full driver pack</button></div>
-    <p class="dim small">Installing a driver shows a Windows permission prompt. The manufacturer tool is the supplied v6.9 program. Save your settings before changing anything.</p>
+    <div class="hardware-actions"><button data-act="hardtool" data-do="driver" ${tools.driver && tools.windows ? '' : 'disabled'}>Install 4G USB driver</button><button data-act="hardtool" data-do="drivers" ${tools.windows ? '' : 'disabled'}>Open full driver pack</button></div>
+    <p class="dim small">Installing a driver shows a Windows permission prompt. </p>
     ${chips.map(c => `<div class="note ${c.ready ? 'plain' : ''}"><b>${esc(c.name)} detected</b>${c.advice ? `<br>${esc(c.advice)}` : '<br>Windows reports the device is ready.'}</div>`).join('')}
     <div class="row usb-read"><button class="main" data-act="readcable">Read by cable</button><span class="dim small">Checks battery, SIM, GPS and server settings. This can take up to a minute.</span></div>
+    <div class="row usb-read"><button data-act="cableaddress">Change address</button><span class="dim small">Stops the tracker sending to its maker, often in China. Works without a SIM.</span></div>
     <div class="section-title">Serial ports</div>
     <div class="row baud-row"><label for="ubaud">Port speed</label><select id="ubaud" aria-label="USB port speed"><option value="115200">115200 (usual)</option><option value="38400">38400</option><option value="9600">9600</option></select></div>
     ${ports.map(p => `<div class="device-row"><div><b>${esc(p.device)}</b><div class="dim small">${esc(p.name)}${p.tracker ? ' · likely tracker' : ''}</div></div>${u.open === p.device ? '<button data-act="usbclose">Close port</button>' : `<button data-act="usbopen" data-id="${esc(p.device)}">Open port</button>`}</div>`).join('') || '<div class="empty-state"><b>No serial port found.</b><p>Try another data cable and USB socket. If Windows detects the chip but no port appears, install the driver above.</p></div>'}
     ${u.error ? `<div class="note urgent">${esc(u.error)}</div>` : ''}
     ${u.lines?.length ? `<div class="section-title">Latest cable messages</div><pre class="logbox">${esc(u.lines.slice(-30).map(l => (l.way === 'out' ? '> ' : '') + l.text).join('\n'))}</pre>` : ''}
-    <p class="dim small">Only one program can use a COM port at a time. Close it here before opening the manufacturer tool. Settings are safest when changed with the supplied text commands in Setup.</p>`;
+    <p class="dim small">Only one program can use a COM port at a time. The maker's own settings tool is not needed any more, and it seems to save what you type to an online database, so Pet247 no longer opens it.</p>`;
 }
 
 function connectTracker() {
@@ -82,5 +83,12 @@ Object.assign(pages, {
 
 Object.assign(acts, {
   connectway: async d => { connectWay = d.way; localStorage.connectWay = connectWay; connectSig = ''; await live(true); },
+  cableaddress: () => {
+    const old = JSON.parse(localStorage.cableOld || 'null');
+    form('Change where the tracker sends', `<p>Positions sent to <b>gps.officialpet247.com</b> do not reach the maker. Nothing receives them there yet, so follow the tracker by text message on the Pet247 website.</p>
+      <div class="two"><label>Address<input name="host" required maxlength="60" value="gps.officialpet247.com"></label><label>Port<input name="port" type="number" min="1" max="65535" required value="5247"></label></div>
+      ${old ? `<p class="small dim">Address before: ${esc(old[0])}, port ${esc(old[1])}</p>` : ''}<p class="small dim">The old address is remembered here. This does not stop the tracker's own software from asking its maker for satellite data or updates.</p>`,
+      async f => { const r = await api('cable-address', 'POST', {host: f.host, port: +f.port}); if (r.old[0] !== r.new[0]) localStorage.cableOld = JSON.stringify(r.old); toast(`Done and checked. It now sends to ${r.new[0]}.`); }, 'Change it');
+  },
   hardtool: async (d, b) => { b.disabled = true; try { const r = await api('hardware-tools', 'POST', {do: d.do}); toast(r.message); connectSig = ''; } finally { b.disabled = false; } },
 });

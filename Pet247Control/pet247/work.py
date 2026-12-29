@@ -120,6 +120,12 @@ async def read_cable(req):
     return ok(await asyncio.to_thread(reply.cable, req.app["usb"], *pet247_address(req.app, await req.json())))
 
 
+@R.post("/api/cable-address")
+async def cable_address(req):
+    b = await req.json()
+    return ok(await asyncio.to_thread(reply.set_address, req.app["usb"], str(b.get("host") or "").strip(), int(number(b.get("port", 5247), 1, 65535, "Port"))))
+
+
 @R.get("/api/doctor/{id}")
 async def repairs(req):
     return ok(req.app["db"].all("SELECT * FROM repairs WHERE tracker=? ORDER BY id DESC LIMIT 100", req.match_info["id"]))

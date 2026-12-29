@@ -1,5 +1,5 @@
 // Fresh HTML and cloud data; cached static shell for a reliable installed app.
-const CACHE = 'pet247-online-shell-2026-12-29-v2';
+const CACHE = 'pet247-online-shell-2026-12-29-v3';
 const SHELL = ['/app.css', '/fonts/fonts.css', '/fonts/Figtree.ttf', '/fonts/PlusJakartaSans.ttf',
   '/base.js', '/pwa.js', '/charts.js', '/app.js', '/breeds.js', '/phone.js', '/text.js', '/wired-core.js', '/wired.js', '/start.js',
   '/vendor/leaflet.css', '/vendor/leaflet.js', '/vendor/supabase.js', '/vendor/qrcode.js', '/img/icon.png', '/img/logo.png', '/manifest.webmanifest'];

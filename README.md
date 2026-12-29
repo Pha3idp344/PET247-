@@ -41,7 +41,7 @@ All pictures show made-up dogs in demo mode.
 3. Double-click **Try the demo**. It uses pretend dogs.
 4. For the real app, double-click **Start Pet247**, then open **Connect**. It guides you through Bluetooth, USB cable, GPS tracker or phone.
 
-A tracker on a USB cable also needs its maker's Windows driver and settings tool. They belong to the maker, so they are not in this public copy.
+A tracker on a USB cable also needs its maker's Windows driver, which is not in this public copy.
 
 ## Which way of finding a dog
 
@@ -55,7 +55,7 @@ A tracker on a USB cable also needs its maker's Windows driver and settings tool
 ## Tested so far
 
 - Automatic tests cover the laptop app, the website's text reader and the database rules that keep each team's data private.
-- A real tracker has been read over a USB cable: battery, SIM, GPS state and connection.
+- A real tracker has been read over a USB cable: battery, SIM, GPS state and settings. Its address was changed by cable from the maker's server to our own, without a SIM.
 - Not proven yet with real devices: a tracker sending its position to Pet247, and a Bluetooth tag on a collar.
 
 Run the tests: `Pet247Control\.venv\Scripts\python -m unittest discover -s tests` inside `Pet247Control`, and `npm install`, then `npm test` inside `Pet247Online`.

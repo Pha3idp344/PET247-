@@ -100,6 +100,17 @@ LOG = """gps:0,snr:0,agps:0,fix:0,is_gprs_attached:1,gsm:0,sim:0,signal:100,bat:
 read_imsi.,""".split("\n")                              # from a real tracker
 
 
+TS = """ver:R36S_RFHZ_V47_V1.0_2023.11.01_19.47.31;
+ID:1412345678;
+imei:861234567890123;
+ip_url:%s;
+port:%s;
+center:;
+upload:600S;
+bat level:99;
+NET:NO(100);"""                                            # from the same tracker, its numbers made up
+
+
 class Log(unittest.TestCase):
     def test_real_messages(self):
         r = reply.explain_log(LOG, "my.example")
@@ -127,7 +138,37 @@ class Log(unittest.TestCase):
                 threading.Timer(.05, lambda: (u.send("go"), u.asked.clear())).start()
         u.open = start
         self.assertIn("SIM", reply.cable(u, wait=.3)["verdict"])
-        self.assertEqual((opened, u.asked), (["COM9"], []))
+        self.assertEqual((opened, u.asked), (["COM9"], [reply.SETTINGS]))       # it only asks, it changes nothing
+
+    def test_settings_by_cable(self):
+        r = reply.explain_log(LOG, "", 5247, reply.items(TS % (reply.OWN, 5247)))
+        c = {x["name"]: x for x in r["checks"]}
+        self.assertEqual((c["Where it sends positions"]["state"], c["Changing settings by cable"]["state"]), ("good", "good"))
+        self.assertIn("600 seconds", c["How often it reports"]["text"])
+        self.assertNotIn("861234", str(r))
+
+    def test_change_address(self):
+        class Tracker(FakeUsb):
+            now, deaf = ("a.igps123.com", 8888), False
+            ports = lambda self: [{"device": "COM9", "name": "SPRD DIAG (COM9)", "tracker": True}]
+            def send(self, t):
+                if t.startswith("AT:ip,") and not self.deaf:
+                    _, h, p = t[3:-1].split(",")
+                    self.now = h, int(p)
+                self.answer = {t: (TS % self.now).split("\n")} if t == reply.SETTINGS else {}
+                super().send(t)
+        u = Tracker({})
+        self.assertEqual(reply.set_address(u, reply.OWN, 5247, .3), {"old": ["a.igps123.com", 8888], "new": [reply.OWN, 5247]})
+        self.assertEqual(u.closed, 1)
+        u = Tracker({})
+        u.deaf = True
+        with self.assertRaisesRegex(ValueError, "did not confirm.*a.igps123.com"):
+            reply.set_address(u, reply.OWN, 5247, .3)
+        for bad in ("x,reset", "a b.com", "", "nodot"):
+            u = Tracker({})
+            with self.assertRaises(ValueError):
+                reply.set_address(u, bad, 5247, .3)
+            self.assertEqual(u.asked, [])
 
 
 class Protect(unittest.IsolatedAsyncioTestCase):

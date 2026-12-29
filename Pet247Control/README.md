@@ -68,11 +68,11 @@ tracking; the maker's document says trackers store positions while offline and s
 
 ## USB driver for the 4G tracker
 
-Open **Connect**, then **USB cable**, then **Install 4G USB driver**. The driver is signed by Microsoft. The same page opens the maker's settings tool: write down the old settings first. The copy on GitHub does not include these two. By hand, in PowerShell (Windows asks for permission; change `C:\Pet247` to your folder):
+Open **Connect**, then **USB cable**, then **Install 4G USB driver**. The driver is signed by Microsoft. The maker's own settings tool is not needed. Text found inside it suggests that it saves what you type to an online database, so Pet247 no longer opens it. The copy on GitHub includes neither the driver nor that tool. By hand, in PowerShell (Windows asks for permission; change `C:\Pet247` to your folder):
 
     Start-Process pnputil -Verb RunAs -ArgumentList '/add-driver C:\Pet247\drivers\unisoc-4g\sprdvcom.inf /install'
 
-Then open Repair and choose **Read by cable**. It shows the battery, whether the SIM can be read, GPS, and the address the tracker connects to. Tried with a real tracker on 29 December 2026. Settings are changed by text message, not by cable.
+Then open Repair and choose **Read by cable**. It shows the battery, whether the SIM can be read, GPS, and the address the tracker connects to. Tried with a real tracker on 29 December 2026. **Change address** on the Connect page stops the tracker sending to its maker, without a SIM.
 
 ## Where the advice comes from
 

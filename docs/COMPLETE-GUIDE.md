@@ -112,15 +112,19 @@ The complete original `DriversForWin10` pack remains under `device_tools`. Its s
 
 Only standard baud rates are accepted. A blank reply can mean the wrong port, wrong baud, a charge-only cable, an unsupported model or another program holding the port.
 
-### C. Manufacturer configuration tool
+### C. Change where the tracker sends its positions
 
-1. Save photos or notes of the old server, APN and password.
-2. Close Pet247's USB session, or use the Connect screen's **Open manufacturer tool** action. That action closes Pet247's port automatically.
-3. The supplied 三基同创 v6.9 program opens from its own directory with its Qt libraries.
-4. Select the correct COM port and follow the device maker's own instructions.
-5. Change one setting at a time and test after each change.
+A new tracker often sends every position to its maker, for example to a server in China. This needs no SIM:
 
-Only one program can normally own a COM port. Close the maker tool before reading the same port in Pet247 again. Pet247 does not flash firmware.
+1. Open **Connect → USB cable** and press **Change address**. On the website: **Devices → USB cable**, choose **SPRD DIAG**, then **Change address**.
+2. The address offered is `gps.officialpet247.com`, port 5247. Pet247 reads the old address first, changes it, then reads it back to check.
+3. The old address is remembered on that computer, so you can go back.
+
+Nothing receives positions at that address yet, so follow the tracker by text message on the website. The change does not stop the tracker's own software from asking its maker for satellite data or updates.
+
+By hand, on the SPRD DIAG port: `AT:ts#` shows the settings and `AT:ip,ADDRESS,PORT#` changes the address. This is a text command without the password. Seen on a tracker with software R36S_RFHZ_V47; other models can differ.
+
+The maker's own settings tool is not needed. Text found inside it suggests that it saves what you type to an online database, so Pet247 no longer opens it.
 
 ## 7. USB cable from a phone or browser
 
@@ -136,7 +140,7 @@ Requirements:
 
 The page identifies common UNISOC/Spreadtrum (`1782`) and Coolsand (`1E04`) USB vendor IDs when the browser exposes them, and otherwise labels a generic serial device. It supports 115200, 38400 and 9600 baud, a live receive log, log export and explicit preset commands.
 
-Commands such as `AT`, `AT+CSQ`, `AT+CCID` and `pw,123456,ts#` are sent **only after you press the relevant button**. Do not send a command from one tracker brand to another without checking its manual. Cable messages stay in that local page and are not uploaded.
+Commands such as `AT:ts#` are sent **only after you press the relevant button**. Do not send a command from one tracker brand to another without checking its manual. Cable messages stay in that local page and are not uploaded.
 
 Leaving the wired page closes its port. The Windows driver pack and manufacturer program cannot be installed on Android.
 
@@ -199,7 +203,7 @@ The online `site/config.js` contains public website/Supabase publishable configu
 | Bluetooth tag absent | Charge/wake it; move closer; check laptop Bluetooth and other connected apps |
 | GPS tracker absent | Check SIM/data/APN/server; approve unknown tracker; use Repair |
 | No COM port | Try a data cable and another USB port; check Device Manager; install the matching driver |
-| COM port busy | Close the manufacturer tool or Pet247 USB session; only one program can hold it |
+| COM port busy | Close other tracker programs, browser cable pages or the Pet247 USB session; only one program can hold it |
 | Garbled/empty serial reply | Confirm model support, port and baud; try 115200 first; inspect raw messages |
 | Online wired button absent | Use HTTPS/localhost and a compatible Chrome/Edge browser; browser may not support Web Serial |
 | Android cannot see tracker | Check OTG power/data support, browser support and host serial support |

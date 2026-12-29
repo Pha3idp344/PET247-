@@ -37,8 +37,7 @@ USB ON A WINDOWS LAPTOP
 3. Unplug the tracker, wait ten seconds and connect it again.
 4. In Pet247 open Connect -> USB cable -> Read by cable.
 5. Start with 115200 baud. Try 38400 or 9600 only if the device manual requires it.
-6. For advanced maker settings choose Open manufacturer tool. Pet247 releases its
-   COM port first. Only one program can use the same port at a time.
+6. Press Change address to stop the tracker sending to its maker. No SIM needed.
 7. Write down the old server, APN and password before changing anything.
 
 The supplied maker tool is in Pet247Control\device_tools\TrackerConfig.

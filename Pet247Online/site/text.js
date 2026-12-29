@@ -1,0 +1,33 @@
+// Trackers followed by text message. This phone asks the tracker, its owner pastes the answer. No server, no laptop, no data plan for the tracker.
+'use strict';
+const textOf = u => S.texts?.find(t => t.pet === u), pwKey = u => 'trackerpw.' + u, texts = u => { const pw = store.get(pwKey(u)) ?? '123456', x = c => (pw ? `pw,${pw},` : '') + c; return {where: x('url#'), ring: x('find#'), check: x('ts#')}; };
+// Phones differ in how they want the words of a text in a link; this form suits both Android and iPhone.
+const smsLink = (sim, words) => `sms:${sim}?&body=${encodeURIComponent(words)}`;
+
+// Reads what a tracker texted. Only takes numbers that are clearly marked as a position, never a phone number or a date.
+function readText(text) {
+  const t = String(text).slice(0, 4000).replace(/%2C/gi, ',').replace(/&amp;/g, '&'), num = '([NSEW]?)\\s*([+-]?\\d{1,3}\\.\\d{3,})\\s*°?\\s*([NSEW]?)', out = {};
+  const m = t.match(new RegExp(`(?:[?&](?:q|ll|query|daddr|center)=(?:loc:)?|/@|/place/)\\s*${num}\\s*[,+ ]\\s*${num}`, 'i')) || t.match(new RegExp(`\\blat(?:itude)?\\s*[:=]?\\s*${num}[\\s,;]*(?:lon|lng|long|longitude)\\s*[:=]?\\s*${num}`, 'i'));
+  if (m) { const val = (a, n, b) => { const h = (a || b).toUpperCase(); return /[SW]/.test(h) ? -Math.abs(+n) : +n; }, lat = val(m[1], m[2], m[3]), lon = val(m[4], m[5], m[6]); if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)) Object.assign(out, {lat, lon}); }
+  const b = t.match(/\bbat(?:tery)?(?:\s*level)?\s*[:=]?\s*(\d{1,3})\s*(%?)/i); if (b && +b[1] <= 100 && (b[2] || +b[1] > 6)) out.battery = +b[1];     // some models count 0 to 6 steps instead of percent
+  out.rough = /\bLBS\b/i.test(t); out.short = !m && /https?:\/\/(?:goo\.gl|maps\.app|bit\.ly)/i.test(t); out.none = !m && /no\s*data|no\s*gps|not?\s*(?:fix|locat)/i.test(t);
+  out.settings = /\bver\s*:/i.test(t); if (out.settings) out.net = /\b(?:GPRS|NET|LTE)\s*:\s*OK/i.test(t) ? true : /\b(?:GPRS|NET|LTE)\s*:\s*(?:NO|ERR|OFF|FAIL)/i.test(t) ? false : null;
+  return out;
+}
+
+const textRow = p => { const t = textOf(p.uid); if (!t) return `<div style="margin-top:10px"><p class="dim small">Follow a tracker by text message. It needs no laptop and no server.</p><button data-act="textsetup" data-id="${p.uid}">Add its SIM number</button></div>`; const x = texts(p.uid);
+  return `<div style="margin-top:10px"><div class="dim small">By text${t.battery != null ? `, battery ${t.battery}%` : ''}${t.seen ? `, last answer ${ago(t.seen)}` : ', no answer pasted yet'}</div><div class="row" style="margin-top:8px"><a class="btn main" href="${esc(smsLink(t.sim, x.where))}">Ask where</a><button data-act="textpaste" data-id="${p.uid}">Paste answer</button><button data-act="textmore" data-id="${p.uid}">More</button></div></div>`; };
+
+Object.assign(acts, {
+  textsetup: d => { const p = pet(d.id), t = textOf(d.id); form(`Tracker of ${esc(p.name)}`, `<p>Pet247 opens a ready-made text on your phone. Each text may cost money, depending on your plan and the SIM in the tracker.</p><label>Phone number of the SIM inside the tracker<input name="sim" type="tel" maxlength="25" value="${esc(t?.sim)}" placeholder="+44 7700 900123" ${t ? '' : 'required'}></label><label>Tracker password<input name="pw" inputmode="numeric" maxlength="10" pattern="[0-9]*" autocomplete="off" value="${esc(store.get(pwKey(d.id)) ?? '123456')}"></label><p class="dim small">The factory password is 123456. It is kept on this device only. ${t ? 'Clear the phone number to remove the tracker.' : ''}</p>`,
+    async f => { await api('save_text_tracker', {pet: d.id, sim: f.sim}); store.set(pwKey(d.id), f.sim.trim() ? f.pw : null); }); },
+  textmore: d => { const p = pet(d.id), t = textOf(d.id), x = texts(d.id), row = (name, words, why) => `<div class="alert"><b>${name}</b><div class="dim small">${why}</div><div class="row" style="margin-top:6px"><a class="btn" href="${esc(smsLink(t.sim, words))}">Write the text</a><button data-act="copytext" data-text="${esc(words)}">Copy: ${esc(words)}</button></div></div>`;
+    info(`Tracker of ${esc(p.name)}`, `${row('Where is it?', x.where, 'It answers with a map link. Outside works best.')}${row('Ring', x.ring, 'It rings for a minute, if this model has a speaker and knows this text.')}${row('Check it', x.check, 'It answers with its battery, GPS and network. Paste that here too.')}<p class="dim small">On a computer, copy the words and send them from your phone to ${esc(t.sim)}.</p><button data-act="textsetup" data-id="${d.id}">Change number or password</button>`); },
+  copytext: async d => { await navigator.clipboard.writeText(d.text); toast('Copied'); },
+  textpaste: d => { const p = pet(d.id), local = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    form(`Answer from ${esc(p.name)}'s tracker`, `<p>Copy the whole answer in your messages, then paste it here. Pet247 saves only the position and battery, not the text.</p><button type="button" id="tp">Paste</button><label>The answer<textarea name="text" rows="5" maxlength="4000" required></textarea></label><label>When it arrived<input name="at" type="datetime-local" required value="${local}" max="${local}"></label><div id="tr" class="small" aria-live="polite"></div>`, async f => { const r = readText(f.text);
+      if (r.lat == null && !r.settings) throw Error(r.short ? 'This is a short link, which Pet247 cannot read. Open it, copy the long address from the browser, and paste that.' : r.none ? 'The tracker found no position. Try again when it is outside.' : 'I see no position in this. Paste the whole answer, with the map link.');
+      const typed = new Date(f.at).getTime() / 1000, ts = f.at === local ? Date.now() / 1000 : typed; await api('text_fix', {pet: d.id, ts, lat: r.lat ?? null, lon: r.lon ?? null, rough: r.rough, battery: r.battery ?? null}); toast(r.lat != null ? `${p.name}'s position is on the map` : 'Saved'); });
+    const box = dlg.querySelector('[name=text]'), show = () => { const r = readText(box.value); $('#tr').textContent = !box.value.trim() ? '' : r.lat != null ? `Position found: ${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}${r.rough ? '. It used phone masts, so it can be kilometres off.' : ''}${r.battery != null ? ` Battery ${r.battery}%.` : ''}` : r.settings ? `The tracker is alive.${r.battery != null ? ` Battery ${r.battery}%.` : ''}${r.net === true ? ' Its internet works.' : r.net === false ? ' Its internet does not work, but texts do.' : ''}` : 'No position in this text yet.'; };
+    box.oninput = show; $('#tp').onclick = async () => { try { box.value = await navigator.clipboard.readText(); show(); } catch { toast('Hold your finger on the box and choose Paste.', true); } }; }
+});

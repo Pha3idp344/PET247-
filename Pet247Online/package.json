@@ -1,0 +1,1 @@
+{"name": "pet247-online", "private": true, "type": "module", "scripts": {"test": "node tests/security.test.mjs && node tests/text.test.mjs"}, "devDependencies": {"@electric-sql/pglite": "^0.3.0", "@supabase/supabase-js": "^2.121.0", "qrcode-generator": "^2.0.4"}}

@@ -1,0 +1,29 @@
+# Only the Pet247 system belongs here. Everything else in this folder stays on the computer.
+/*
+!/.gitignore
+!/README.md
+!/docs/
+!/Pet247Control/
+!/Pet247Online/
+
+# Private: dogs, positions, backups and keys
+*.db
+*.db-*
+Pet247Control/data/backups/
+Pet247Control/data/server_*
+Pet247Control/data/cloud_*
+.env*
+
+# Made or downloaded again when needed
+.venv/
+__pycache__/
+node_modules/
+dist/
+.vercel/
+.temp/
+
+# The chip maker's USB driver is not ours to share
+Pet247Control/drivers/
+
+# Breed lists from other people, licence unclear. Only needed to rebuild breeds.json
+Pet247Control/tools/source_csv/

@@ -1,0 +1,19 @@
+# Only the settings written here are changed online. Preview: npx supabase@latest config diff   Save: npx supabase@latest config push
+project_id = "cfyhqudxzneltqtmglby"
+
+[auth]
+site_url = "https://officialpet247.com"
+additional_redirect_urls = ["https://officialpet247.com/**"]
+
+[auth.email.template.confirmation]
+subject = "Welcome to the pack! Please confirm your email"
+content_path = "./emails/confirm.html"
+
+[auth.email.template.recovery]
+subject = "Let's get you back into Pet247"
+content_path = "./emails/reset.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Your Pet247 password was changed"
+content_path = "./emails/changed.html"

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+data/*.db*
+data/server_key*
+data/server_known
+data/backups/
+data/cloud_key

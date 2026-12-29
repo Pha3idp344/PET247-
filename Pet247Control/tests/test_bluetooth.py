@@ -226,7 +226,7 @@ class Connected(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(.3)
         self.assertEqual(card()["Lights by themselves in the dark"], "works")
         r = await (await self.web.get("/api/devices")).json()
-        self.assertEqual(len(r["ways"]), 6)
+        self.assertEqual(len(r["ways"]), 7)        # laptop, phone, phone-only, 4G, 2G, 3G, 5G
         self.assertIn(d, r["trackers"])
 
     async def test_home_wifi_fence(self):

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banner.png" alt="Pet247 logo" width="100%"></p>
+
 # Pet247
 
 Dog tracking, health and care for owners, dog walkers and shelters. Bluetooth first, WiFi second, GPS and SIM last, so it costs as little as possible to run.

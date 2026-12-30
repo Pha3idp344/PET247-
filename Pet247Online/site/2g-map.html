@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet247 — 2G tracker, deep map</title>
+<style>
+  :root{
+    --ink:#10201f; --dim:#5a6b6a; --line:#dbe6e5; --bg:#f4f8f7; --card:#ffffff;
+    --teal:#0f6e6e; --teal-soft:#e2f1f0; --amber:#b5790a; --amber-soft:#fbf1dc;
+    --red:#b23b3b; --red-soft:#fbe6e6; --green:#1f7a4d; --shadow:0 1px 3px rgba(16,32,31,.08),0 6px 20px rgba(16,32,31,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .logo{font-weight:800;font-size:22px;color:var(--teal);letter-spacing:-.5px}
+  .logo span{color:var(--ink)}
+  h1{font-size:30px;line-height:1.15;margin:12px 0 6px;letter-spacing:-.6px}
+  .lede{color:var(--dim);max-width:70ch;margin:0 0 10px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 4px;font-size:13.5px;color:var(--dim)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .dot.c{background:var(--green)} .dot.m{background:var(--amber)} .dot.n{background:var(--red)}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+  nav.toc a{font-size:13.5px;text-decoration:none;color:var(--teal);background:var(--teal-soft);padding:5px 11px;border-radius:999px}
+  section.layer{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+  .lh{display:flex;align-items:baseline;gap:12px;padding:18px 22px;cursor:pointer;user-select:none}
+  .lh:hover{background:#fafdfc}
+  .lnum{font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums;font-size:15px;min-width:52px}
+  .lh h2{font-size:19px;margin:0;flex:1;letter-spacing:-.3px}
+  .lh .sub{color:var(--dim);font-size:13.5px;font-weight:400}
+  .chev{color:var(--dim);transition:transform .2s;font-size:14px}
+  details[open] .chev{transform:rotate(90deg)}
+  .lb{padding:2px 22px 22px}
+  details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+  p{margin:10px 0}
+  .grid{display:grid;gap:12px}
+  @media(min-width:640px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+  .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fcfdfd}
+  .box h3{margin:0 0 4px;font-size:15px}
+  .box p{margin:4px 0;font-size:14px;color:var(--dim)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+  .tag.c{background:#e4f4ec;color:var(--green)} .tag.m{background:var(--amber-soft);color:var(--amber)} .tag.n{background:var(--red-soft);color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:13.8px;margin:8px 0}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  td code{background:var(--teal-soft);color:var(--teal);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .note{border-left:3px solid var(--teal);background:var(--teal-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14.5px}
+  .note.warn{border-color:var(--amber);background:var(--amber-soft)}
+  .pill{font-size:12px;font-weight:700;color:#fff;background:var(--teal);padding:3px 9px;border-radius:999px}
+  ul.clean{margin:8px 0;padding-left:18px} ul.clean li{margin:5px 0}
+  .schematic{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fbfdfd;margin:6px 0 10px}
+  .cap{font-size:13px;color:var(--dim);margin:2px 0 14px}
+  footer{color:var(--dim);font-size:13px;margin-top:30px;text-align:center}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:8px 0}
+  .flow .step{background:var(--teal-soft);color:var(--teal);font-weight:600;padding:6px 12px;border-radius:10px}
+  .flow .arr{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="logo">Pet<span>247</span></div>
+  <span class="pill">Device deep map</span>
+</header>
+
+<h1>The 2G tracker, inside and out</h1>
+<p class="lede">Everything the little 2G collar tracker has, senses, and sends — and everything Pet247
+turns that into. Built straight from Pet247's own code (<code style="background:#eef3f2;padding:1px 5px;border-radius:5px">protocol.py</code> and
+<code style="background:#eef3f2;padding:1px 5px;border-radius:5px">insights.py</code>), so it matches what the system really does, not a brochure.
+Click any layer to open it.</p>
+
+<div class="legend">
+  <span><span class="dot c"></span>Confirmed — Pet247 reads or does this</span>
+  <span><span class="dot m"></span>Model-dependent — only on some units</span>
+  <span><span class="dot n"></span>Limit — it cannot do this</span>
+</div>
+
+<nav class="toc">
+  <a href="#l0">0 · At a glance</a>
+  <a href="#l1">1 · Hardware</a>
+  <a href="#l2">2 · Sensors</a>
+  <a href="#l3">3 · How it finds the dog</a>
+  <a href="#l4">4 · The data it sends</a>
+  <a href="#l5">5 · Alarms &amp; states</a>
+  <a href="#l6">6 · Behaviour &amp; power</a>
+  <a href="#l7">7 · Patterns we build</a>
+  <a href="#l8">8 · Commands we can send</a>
+  <a href="#l9">9 · Honest limits</a>
+</nav>
+
+<!-- LAYER 0 -->
+<section class="layer" id="l0"><details open>
+  <summary class="lh"><span class="lnum">Layer 0</span><h2>At a glance <span class="sub">what this device is</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <div class="grid two">
+      <div class="box"><h3>The chip</h3><p><b>Coolsand (RDA) 2G SoC</b> — a single chip that is the brain, the GSM modem, and the power manager. USB shows it as maker ID <code>VID_1E04</code>. Windows has no driver for it, so it never appears as a COM port.</p></div>
+      <div class="box"><h3>What it is for</h3><p>A collar tag that finds the dog by <b>GPS outdoors</b> and <b>phone masts / WiFi indoors</b>, and sends each position over the 2G mobile network to Pet247.</p></div>
+      <div class="box"><h3>How we set it up</h3><p>Not by USB (that port only charges and is for the factory). It is set up <b>by text message</b> to its SIM, or once online, over the air. Same commands as the 4G unit — see Layer 8.</p></div>
+      <div class="box"><h3>The honest headline</h3><p>Small, cheap, and <b>2G-only</b> — the oldest network, being switched off over the coming years. Fine for a tag you already own; the 4G unit is the one to build on. Full list in Layer 9.</p></div>
+    </div>
+    <div class="note">Everything below is what a tracker of this family (Coolsand 2G, ReachFar “anytracking” protocol) carries and reports. Items marked
+      <span class="tag m">model-dependent</span> exist only on some versions (e.g. V26/V34/V40/V43/V44); the hardware varies, the protocol does not.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 1 -->
+<section class="layer" id="l1"><details>
+  <summary class="lh"><span class="lnum">Layer 1</span><h2>Hardware — the parts inside <span class="sub">the physical map</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <svg class="schematic" viewBox="0 0 900 430" role="img" aria-label="Schematic of the 2G tracker parts">
+      <rect x="40" y="30" width="820" height="370" rx="26" fill="#ffffff" stroke="#cfe0df" stroke-width="2"/>
+      <!-- chip center -->
+      <rect x="360" y="170" width="180" height="90" rx="12" fill="#0f6e6e"/>
+      <text x="450" y="205" text-anchor="middle" fill="#fff" font-family="system-ui" font-size="16" font-weight="700">Coolsand</text>
+      <text x="450" y="228" text-anchor="middle" fill="#cdeae9" font-family="system-ui" font-size="13">2G SoC · brain + modem</text>
+      <!-- helper for parts -->
+      <!-- GPS -->
+      <g font-family="system-ui" font-size="13">
+        <rect x="80" y="60" width="150" height="56" rx="10" fill="#e2f1f0" stroke="#bcdedc"/>
+        <text x="155" y="83" text-anchor="middle" font-weight="700" fill="#10201f">GPS / GNSS</text>
+        <text x="155" y="102" text-anchor="middle" fill="#5a6b6a">receiver + antenna</text>
+        <line x1="230" y1="95" x2="360" y2="190" stroke="#bcdedc" stroke-width="2"/>
+        <!-- G-sensor -->
+        <rect x="80" y="190" width="150" height="56" rx="10" fill="#e2f1f0" stroke="#bcdedc"/>
+        <text x="155" y="213" text-anchor="middle" font-weight="700" fill="#10201f">Accelerometer</text>
+        <text x="155" y="232" text-anchor="middle" fill="#5a6b6a">motion / G-sensor</text>
+        <line x1="230" y1="218" x2="360" y2="215" stroke="#bcdedc" stroke-width="2"/>
+        <!-- battery -->
+        <rect x="80" y="320" width="150" height="56" rx="10" fill="#e2f1f0" stroke="#bcdedc"/>
+        <text x="155" y="343" text-anchor="middle" font-weight="700" fill="#10201f">Battery + gauge</text>
+        <text x="155" y="362" text-anchor="middle" fill="#5a6b6a">rechargeable</text>
+        <line x1="230" y1="348" x2="360" y2="250" stroke="#bcdedc" stroke-width="2"/>
+        <!-- GSM/SIM -->
+        <rect x="670" y="60" width="150" height="56" rx="10" fill="#e2f1f0" stroke="#bcdedc"/>
+        <text x="745" y="83" text-anchor="middle" font-weight="700" fill="#10201f">GSM radio + SIM</text>
+        <text x="745" y="102" text-anchor="middle" fill="#5a6b6a">2G network</text>
+        <line x1="670" y1="95" x2="540" y2="190" stroke="#bcdedc" stroke-width="2"/>
+        <!-- mic/speaker -->
+        <rect x="670" y="190" width="150" height="56" rx="10" fill="#eef3f2" stroke="#d7e6e4"/>
+        <text x="745" y="210" text-anchor="middle" font-weight="700" fill="#10201f">Mic + speaker</text>
+        <text x="745" y="229" text-anchor="middle" fill="#8a9a99">beep / some models</text>
+        <line x1="670" y1="218" x2="540" y2="215" stroke="#d7e6e4" stroke-width="2"/>
+        <!-- LED / light -->
+        <rect x="670" y="320" width="150" height="56" rx="10" fill="#eef3f2" stroke="#d7e6e4"/>
+        <text x="745" y="340" text-anchor="middle" font-weight="700" fill="#10201f">LED + light sensor</text>
+        <text x="745" y="359" text-anchor="middle" fill="#8a9a99">some models</text>
+        <line x1="670" y1="348" x2="540" y2="250" stroke="#d7e6e4" stroke-width="2"/>
+        <!-- button/usb -->
+        <rect x="360" y="330" width="180" height="46" rx="10" fill="#e2f1f0" stroke="#bcdedc"/>
+        <text x="450" y="358" text-anchor="middle" font-weight="700" fill="#10201f">Button · USB charge/factory port</text>
+        <line x1="450" y1="330" x2="450" y2="260" stroke="#bcdedc" stroke-width="2"/>
+      </g>
+    </svg>
+    <p class="cap">Everything hangs off the Coolsand chip. Teal boxes are on every unit; grey boxes are model-dependent.</p>
+    <div class="grid two">
+      <div class="box"><h3>GPS / GNSS receiver <span class="tag c">confirmed</span></h3><p>Finds the dog from satellites when it can see the sky. Reports a fix flag, latitude, longitude and how many satellites it locked.</p></div>
+      <div class="box"><h3>Accelerometer (G-sensor) <span class="tag c">confirmed</span></h3><p>Feels movement. Drives the step count, the “rolls/tumbles” count, the move-vs-still decision (for sleep), and the fall alarm.</p></div>
+      <div class="box"><h3>GSM radio + SIM <span class="tag c">confirmed</span></h3><p>The 2G modem. Sends data to Pet247, reports signal strength, and gives the phone-mast IDs used for indoor position.</p></div>
+      <div class="box"><h3>Battery + gauge <span class="tag c">confirmed</span></h3><p>Rechargeable cell with a level gauge. Reports 0–100%, and flags low battery and charging.</p></div>
+      <div class="box"><h3>Microphone + speaker <span class="tag m">model-dependent</span></h3><p>Used for the “beep to find it” ring. Silent mic-listening is deliberately <b>not</b> used by Pet247 (see Layer 8).</p></div>
+      <div class="box"><h3>LED + light sensor <span class="tag m">model-dependent</span></h3><p>On V40/V43 etc. Collar lights can switch on by themselves in the dark (<code>LSN</code>), and a status light (<code>LIG</code>/<code>LED</code>).</p></div>
+      <div class="box"><h3>Removal sensor <span class="tag m">model-dependent</span></h3><p>On V26/V34/V44. Raises a “taken off” alarm when the collar is removed.</p></div>
+      <div class="box"><h3>Button + USB port <span class="tag c">confirmed</span></h3><p>Power/SOS button. The USB plug charges and is a factory port only — it is not a PC data readout.</p></div>
+    </div>
+  </div>
+</details></section>
+
+<!-- LAYER 2 -->
+<section class="layer" id="l2"><details>
+  <summary class="lh"><span class="lnum">Layer 2</span><h2>Sensors — what senses what <span class="sub">signal → meaning</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <table>
+      <tr><th>Sensor</th><th>What it senses</th><th>Becomes</th><th></th></tr>
+      <tr><td>GPS receiver</td><td>Satellite signals</td><td>Fix valid? · latitude · longitude · satellite count</td><td><span class="tag c">yes</span></td></tr>
+      <tr><td>Accelerometer</td><td>Movement &amp; orientation</td><td>Speed sense · step count · rolls · still/moving · fall</td><td><span class="tag c">yes</span></td></tr>
+      <tr><td>GSM modem</td><td>Mobile signal &amp; nearby masts</td><td>Signal % · network type · cell IDs (indoor position)</td><td><span class="tag c">yes</span></td></tr>
+      <tr><td>WiFi scanner</td><td>Nearby WiFi names/addresses</td><td>MAC + strength list (indoor position)</td><td><span class="tag m">some</span></td></tr>
+      <tr><td>Battery gauge</td><td>Charge level</td><td>Battery 0–100% · low-battery flag · charging</td><td><span class="tag c">yes</span></td></tr>
+      <tr><td>Removal sensor</td><td>Collar taken off</td><td>“Removed” alarm</td><td><span class="tag m">some</span></td></tr>
+      <tr><td>Light sensor</td><td>Darkness</td><td>Auto collar lights</td><td><span class="tag m">some</span></td></tr>
+    </table>
+    <div class="note">The accelerometer is the quiet hero: it decides when the tracker <i>sleeps</i> to save battery and when it <i>wakes</i> because the dog moved — which is why a resting dog uses far less power and data than a running one.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 3 -->
+<section class="layer" id="l3"><details>
+  <summary class="lh"><span class="lnum">Layer 3</span><h2>How it finds the dog <span class="sub">three ways, strongest first</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <div class="grid three">
+      <div class="box"><h3>1 · GPS <span class="tag c">confirmed</span></h3><p><b>Best accuracy, ~5–15 m.</b> Needs open sky. Weak or none indoors or under heavy tree cover. This is the position Pet247 trusts for walks and routes.</p></div>
+      <div class="box"><h3>2 · Phone masts (LBS) <span class="tag c">confirmed</span></h3><p><b>Works indoors</b>, where GPS fails. Uses the IDs of nearby masts (country, network, area, cell, signal) and a free lookup to place the dog — rough, from a few streets to a few km.</p></div>
+      <div class="box"><h3>3 · WiFi <span class="tag m">model-dependent</span></h3><p>Lists nearby WiFi addresses and strengths. Good indoors at places you’ve taught it (e.g. home). Pet247 can also use it as a “home fence”.</p></div>
+    </div>
+    <div class="flow">
+      <span class="step">Can it see satellites?</span><span class="arr">→ yes →</span><span class="step">GPS fix (precise)</span>
+    </div>
+    <div class="flow">
+      <span class="arr">→ no →</span><span class="step">Use mast IDs</span><span class="arr">and/or</span><span class="step">WiFi list</span><span class="arr">→</span><span class="step">Rough position</span>
+    </div>
+    <p>Each report can carry <b>all three</b> at once, so Pet247 always has a position to show — precise when outdoors, rough when indoors — and labels which it used.</p>
+  </div>
+</details></section>
+
+<!-- LAYER 4 -->
+<section class="layer" id="l4"><details>
+  <summary class="lh"><span class="lnum">Layer 4</span><h2>The data it sends <span class="sub">every field, from the real parser</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <p>A position message looks like <code>[VENDOR*DEVICEID*LEN*UD,fields…]</code>. <code>UD</code> is a 2G position (<code>UD3</code> = 3G, with a network suffix for 4G/5G). These are the fields Pet247 reads out of it:</p>
+    <table>
+      <tr><th>Field</th><th>Meaning</th><th>Range / example</th><th>Pet247 uses it for</th></tr>
+      <tr><td>date + time</td><td>When the fix was taken (UTC)</td><td><code>ddmmyy</code> + <code>HHMMSS</code></td><td>Ordering the track, timestamps</td></tr>
+      <tr><td>fix valid</td><td>Is the GPS lock good?</td><td><code>A</code> good · <code>V</code> no fix</td><td>Trust GPS vs fall back to masts/WiFi</td></tr>
+      <tr><td>latitude / longitude</td><td>Where the dog is</td><td>e.g. <code>51.5074, -0.1278</code></td><td>The dot on the map, routes, fences</td></tr>
+      <tr><td>speed</td><td>How fast it is moving</td><td>km/h</td><td>Walk vs drive vs resting (Layer 7)</td></tr>
+      <tr><td>satellites</td><td>How many GPS satellites locked</td><td>0–~20</td><td>A rough quality signal for the fix</td></tr>
+      <tr><td>signal</td><td>Mobile signal strength</td><td>0–100%</td><td>Coverage health, “why is it quiet?”</td></tr>
+      <tr><td>battery</td><td>Charge left</td><td>0–100%</td><td>Low-battery warnings, hours-left forecast</td></tr>
+      <tr><td>steps</td><td>Step counter (accelerometer)</td><td>count</td><td>Daily activity, exercise vs breed need</td></tr>
+      <tr><td>rolls</td><td>Tumbles / rolls count</td><td>count</td><td>Extra activity signal</td></tr>
+      <tr><td>status bits</td><td>Alarm &amp; state flags</td><td>hex word</td><td>SOS, fences, low battery, removed, fall (Layer 5)</td></tr>
+      <tr><td>cell towers</td><td>Nearby masts</td><td>country, network, area, cell, signal</td><td>Indoor rough position</td></tr>
+      <tr><td>WiFi list</td><td>Nearby WiFi</td><td>address + strength (+ name)</td><td>Indoor position, home fence</td></tr>
+      <tr><td>accuracy</td><td>Claimed error radius</td><td>metres</td><td>Ignoring GPS wobble in routes</td></tr>
+    </table>
+    <div class="note warn">The raw message also carries a couple of fields Pet247 doesn’t store today (heading/course and a GPS-precision value). They exist on the wire — room to grow if we ever want a compass arrow on the map.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 5 -->
+<section class="layer" id="l5"><details>
+  <summary class="lh"><span class="lnum">Layer 5</span><h2>Alarms &amp; states <span class="sub">the status word, decoded</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <p>One hex “status word” packs several yes/no flags. Pet247 decodes each bit:</p>
+    <div class="grid two">
+      <div class="box"><h3>Alarms (events)</h3>
+        <ul class="clean">
+          <li><b>SOS</b> — the button was held <span class="tag c">confirmed</span></li>
+          <li><b>Low battery</b> — needs charging <span class="tag c">confirmed</span></li>
+          <li><b>Left safe area</b> — crossed a fence out <span class="tag c">confirmed</span></li>
+          <li><b>Entered safe area</b> — crossed a fence in <span class="tag c">confirmed</span></li>
+          <li><b>Removed</b> — collar taken off <span class="tag m">some models</span></li>
+          <li><b>Fall</b> — a hard knock/drop <span class="tag m">some models</span></li>
+        </ul>
+      </div>
+      <div class="box"><h3>Ongoing states</h3>
+        <ul class="clean">
+          <li><b>Low battery</b> — still low</li>
+          <li><b>Outside fence</b> — currently out</li>
+          <li><b>Inside fence</b> — currently in</li>
+        </ul>
+        <p>States say “how things are right now”; alarms say “this just happened”. Pet247 can notify you on the ones that matter and stay quiet on the rest.</p>
+      </div>
+    </div>
+    <div class="note">A CDMA variant re-uses two bits for <i>fall</i> and <i>heart rate</i> — Pet247 handles that too, so a message from an odd unit is never misread.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 6 -->
+<section class="layer" id="l6"><details>
+  <summary class="lh"><span class="lnum">Layer 6</span><h2>Behaviour &amp; power <span class="sub">how it decides when to report</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <div class="flow">
+      <span class="step">Dog still (G-sensor)</span><span class="arr">→</span><span class="step">Sleep / report rarely</span><span class="arr">→</span><span class="step">Save battery + data</span>
+    </div>
+    <div class="flow">
+      <span class="step">Dog moves</span><span class="arr">→</span><span class="step">Wake</span><span class="arr">→</span><span class="step">Report every <i>interval</i> seconds</span>
+    </div>
+    <div class="grid two">
+      <div class="box"><h3>Upload interval <span class="tag c">confirmed</span></h3><p>How often it sends a position while moving (<code>UPLOAD</code>, 10–65535 s). Short = a smoother track but more battery and data; long = the opposite. Pet247’s battery-saver sets ~600 s.</p></div>
+      <div class="box"><h3>Motion sleep <span class="tag c">confirmed</span></h3><p>When the accelerometer sees no movement, it drops to a low-power sleep and reports far less. Movement wakes it instantly.</p></div>
+      <div class="box"><h3>Alarm over internet only <span class="tag c">confirmed</span></h3><p><code>MOD 0</code> sends alarms as data, not paid texts or calls — no surprise SIM bills.</p></div>
+      <div class="box"><h3>Low-battery alarm <span class="tag c">confirmed</span></h3><p><code>LOWBAT 1</code> makes it flag low battery early, so you charge before it dies.</p></div>
+    </div>
+    <div class="note">This is the single biggest lever on a 2G tag: a resting dog that reports every 10 minutes can last days; the same tag reporting every 10 seconds all day will not. Pet247 tunes this for you.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 7 -->
+<section class="layer" id="l7"><details>
+  <summary class="lh"><span class="lnum">Layer 7</span><h2>Patterns we build from the data <span class="sub">limited device, rich picture</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <p>This is the point you made: the <b>device</b> is simple, but the <b>stream of positions</b> lets Pet247 build something far richer. Each of these is already computed from the fields above:</p>
+    <div class="grid two">
+      <div class="box"><h3>Walks, drives &amp; visits <span class="tag c">confirmed</span></h3><p>Every outing beyond a safe place is measured and labelled by speed: a slow pace is a <b>walk</b>, a fast burst (&gt;40 km/h) is a <b>drive</b>, standing still is a <b>visit</b>. Gives distance and minutes.</p></div>
+      <div class="box"><h3>Favourite spots (“haunts”) <span class="tag c">confirmed</span></h3><p>Places away from home the dog was at on two or more days — the first places to look if it goes missing. Top three, most-visited first.</p></div>
+      <div class="box"><h3>Route length <span class="tag c">confirmed</span></h3><p>Total distance of a track, ignoring moves smaller than the GPS error so wobble doesn’t inflate it.</p></div>
+      <div class="box"><h3>Battery hours left <span class="tag c">confirmed</span></h3><p>Forecast from how fast the battery <i>really</i> dropped since the last charge — not a guess from a fixed number.</p></div>
+      <div class="box"><h3>SIM data forecast <span class="tag c">confirmed</span></h3><p>How many MB the tag is on track to use by month end, so a small data SIM never surprises you.</p></div>
+      <div class="box"><h3>Activity vs the breed <span class="tag c">confirmed</span></h3><p>Steps and walks compared with the breed’s exercise need and the dog’s age — too little or too much movement becomes a gentle flag.</p></div>
+    </div>
+    <div class="note">Where there isn’t enough data yet, Pet247 says nothing rather than guessing. Everything here grows automatically as more positions arrive — no new hardware needed.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 8 -->
+<section class="layer" id="l8"><details>
+  <summary class="lh"><span class="lnum">Layer 8</span><h2>Commands we can send <span class="sub">to control &amp; fix it</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <p>Sent by text to the SIM, or over the air once online. These are the ones Pet247 allows, with validation so a bad value can’t be sent:</p>
+    <table>
+      <tr><th>What it does</th><th>Wire</th><th>Note</th><th></th></tr>
+      <tr><td>Set report interval</td><td><code>UPLOAD</code></td><td>10–65535 seconds</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Get a position now</td><td><code>CR</code></td><td>One-off locate</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Make it beep (find it)</td><td><code>FIND</code>/<code>BON</code></td><td>Pet model uses BON</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Read all settings</td><td><code>TS</code></td><td>Returns its config (no password)</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Firmware version</td><td><code>VERNO</code></td><td>Which build it runs</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Auto lights in the dark</td><td><code>LSN</code></td><td>Model-dependent</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Status / LED light</td><td><code>LIG</code>/<code>LED</code></td><td>On/off</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Alarms over internet only</td><td><code>MOD 0</code></td><td>No paid SMS/calls</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Low-battery alarm</td><td><code>LOWBAT</code></td><td>On/off</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Taken-off alarm</td><td><code>REMOVE</code></td><td>Model-dependent</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Block stranger calls</td><td><code>DND</code></td><td>Only phonebook may call</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Home WiFi fence</td><td><code>WIFIFENCE</code></td><td>1–3 WiFi addresses</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Time zone</td><td><code>LZ</code></td><td>Local clock</td><td><span class="tag c">safe</span></td></tr>
+      <tr><td>Change password</td><td><code>PW</code></td><td>6 digits, not 123456</td><td><span class="tag m">careful</span></td></tr>
+      <tr><td>Set data APN</td><td><code>APN</code></td><td>Wrong APN = no data</td><td><span class="tag m">careful</span></td></tr>
+      <tr><td>Set server address</td><td><code>IP</code></td><td>host + port (→ Pet247)</td><td><span class="tag m">careful</span></td></tr>
+      <tr><td>Restart</td><td><code>RESET</code></td><td>Brief downtime</td><td><span class="tag m">careful</span></td></tr>
+      <tr><td>Power off</td><td><code>POWEROFF</code></td><td>Needs the button to wake</td><td><span class="tag m">careful</span></td></tr>
+      <tr><td>Factory reset</td><td><code>FACTORY</code></td><td>Wipes its settings</td><td><span class="tag m">careful</span></td></tr>
+    </table>
+    <div class="note warn"><b>Deliberately blocked for your safety:</b> silent microphone listening (<code>MONITOR</code>), placing calls and sending texts from the tag (<code>CALL</code>/<code>SMS</code>, both cost money), and firmware upgrade (<code>UPGRADE</code>, can brick it). Pet247 will not send these.</div>
+  </div>
+</details></section>
+
+<!-- LAYER 9 -->
+<section class="layer" id="l9"><details>
+  <summary class="lh"><span class="lnum">Layer 9</span><h2>Honest limits <span class="sub">what it cannot do</span></h2><span class="chev">▶</span></summary>
+  <div class="lb">
+    <ul class="clean">
+      <li><span class="dot n"></span><b>2G only.</b> The oldest network, being switched off over the coming years. It cannot become 3G/4G — that is the chip.</li>
+      <li><span class="dot n"></span><b>Not live video or constant tracking.</b> It reports a position every <i>interval</i> seconds, not a continuous stream.</li>
+      <li><span class="dot n"></span><b>Weak GPS indoors.</b> Under a roof it leans on masts and WiFi, which are rougher (streets to kilometres).</li>
+      <li><span class="dot n"></span><b>No PC readout over USB.</b> That port only charges; set-up is by text or over the air.</li>
+      <li><span class="dot n"></span><b>Must be charged.</b> A flat battery is a silent tag — which is why Layer 7’s forecast matters.</li>
+      <li><span class="dot n"></span><b>Some sensors are model-dependent.</b> Light, removal and mic are not on every unit (Layer 1).</li>
+    </ul>
+    <div class="note">None of this blocks the plan: the device is simple on purpose, and Pet247 already turns its thin stream of data into the rich picture in Layer 7. The map above is the whole surface we have to work with — and now it’s all in one place to fix, improve and build on.</div>
+  </div>
+</details></section>
+
+<footer>
+  Pet247 · 2G tracker deep map · built from the live protocol &amp; insights code · last updated <span id="d"></span>
+</footer>
+</div>
+<script>
+  document.getElementById('d').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  // open the layer named in the address bar
+  if(location.hash){var t=document.querySelector(location.hash+' details');if(t)t.open=true;}
+  document.querySelectorAll('nav.toc a').forEach(function(a){a.addEventListener('click',function(){
+    var t=document.querySelector(this.getAttribute('href')+' details');if(t)t.open=true;});});
+</script>
+</body>
+</html>

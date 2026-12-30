@@ -15,7 +15,7 @@ function readText(text) {
   return out;
 }
 
-const textRow = p => { const t = textOf(p.uid); if (!t) return `<div style="margin-top:10px"><p class="dim small">Follow a tracker by text message. It needs no laptop and no server.</p><button data-act="textsetup" data-id="${p.uid}">Add its SIM number</button></div>`; const x = texts(p.uid);
+const textRow = p => { const t = textOf(p.uid); if (!t) return `<div style="margin-top:10px"><p class="dim small">This 2G or 4G tracker connects by its SIM number (not Bluetooth). Add the number to connect it, then follow it by text — no laptop, no server.</p><button class="main" data-act="textsetup" data-id="${p.uid}">Connect this tracker</button></div>`; const x = texts(p.uid);
   return `<div style="margin-top:10px"><div class="dim small">By text${t.battery != null ? `, battery ${t.battery}%` : ''}${t.seen ? `, last answer ${ago(t.seen)}` : ', no answer pasted yet'}</div><div class="row" style="margin-top:8px"><a class="btn main" href="${esc(smsLink(t.sim, x.where))}">Ask where</a><button data-act="textpaste" data-id="${p.uid}">Paste answer</button><button data-act="textmore" data-id="${p.uid}">More</button></div></div>`; };
 
 Object.assign(acts, {
